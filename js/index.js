@@ -1,56 +1,27 @@
 function(a, b) {
-	var comparators = {
-		"null": function(a, b) {
-			return b._type == "null" ? 0 : -compare(b, a);
-		},
-		"text": function(a, b) {
-			if (b._type == "null") return 1;
+	var rank = { prerelease: -1, "null": 0, text: 1, numeric: 1 };
 
-			for (var i = 0; i < Math.min(a.length, b.length); i++) {
-				var c1 = a[i];
-				var c2 = b[i];
-				if (c1 != c2) return c1 - c2;
-			}
-
-			return a.length - b.length;
-		},
-		"prerelease": function(a, b) {
-			if (b._type == "null") return -1; // opposite order
-			return comparators.text(a, b);
-		},
-		"numeric": function(a, b) {
-			function digit(c) {
-				return c-48;
-			}
-
-			function removeLeadingZeroes(c) {
-				if (c.length == 1) return c;
-				var i = 0;
-				let stopIdx = c.length - 1;
-				while (i < stopIdx && digit(c[i]) == 0) {
-					i++;
-				}
-				return c.slice(i);
-			}
-
-			if (b._type == "null") return 1;
-			if (b._type == "numeric") {
-				a = removeLeadingZeroes(a);
-				b = removeLeadingZeroes(b);
-				if (a.length != b.length) return a.length - b.length;
-				for (var i = 0; i < a.length; i++) {
-					var ad = digit(a[i]);
-					var bd = digit(b[i]);
-					if (ad != bd) return ad-bd;
-				}
-				return 0;
-			}
-			return comparators.text(a, b);
-		}
-	};
+	function removeLeadingZeroes(c) {
+		var i = 0;
+		while (i < c.length - 1 && c[i] == 48) i++;
+		return c.slice(i);
+	}
 
 	function compare(a, b) {
-		return comparators[a._type](a, b);
+		var order = rank[a._type] - rank[b._type];
+		if (order != 0) return order;
+		if (a._type == "null") return 0;
+
+		if (a._type == "numeric" && b._type == "numeric") {
+			a = removeLeadingZeroes(a);
+			b = removeLeadingZeroes(b);
+			if (a.length != b.length) return a.length - b.length;
+		}
+
+		for (var i = 0; i < Math.min(a.length, b.length); i++) {
+			if (a[i] != b[i]) return a[i] - b[i];
+		}
+		return a.length - b.length;
 	}
 
 	function decompose(str) {

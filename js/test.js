@@ -11,6 +11,7 @@ function runTest(a, b, expect) {
 	var c = signum(flexVerCompare(a, b));
 	var c2 = signum(flexVerCompare(b, a));
 	if (-c2 != c) {
+		process.exitCode = 1;
 		console.log(`FAIL: Comparison method violates its general contract! (${a} <=> ${b} is not commutative)`);
 	}
 	var res = "";
@@ -19,6 +20,7 @@ function runTest(a, b, expect) {
 	if (c > 0) res = ">";
 
 	if (res != expect) {
+		process.exitCode = 1;
 		console.log(`FAIL: expected ${a} ${expect} ${b} but got '${res}'`);
 	}
 }

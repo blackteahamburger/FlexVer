@@ -289,30 +289,23 @@ private struct Component
 
 	int opCmp(in Component rhs) const pure @safe
 	{
-		final switch (type)
+		if (type != rhs.type)
 		{
-		case ComponentType.Textual:
-			return compareText(rhs);
-
-		case ComponentType.Numeric:
-			if (rhs.type == ComponentType.Numeric)
+			if (type == ComponentType.PreRelease)
 			{
-				return compareNumber(rhs);
+				return -1;
 			}
-			return compareText(rhs);
-
-		case ComponentType.PreRelease:
-			if (rhs.type != ComponentType.None)
+			if (rhs.type == ComponentType.PreRelease)
 			{
-				return compareText(rhs);
+				return 1;
 			}
-			return 1;
-
-		case ComponentType.None:
-			assert(false);
+		}
+		else if (type == ComponentType.Numeric)
+		{
+			return compareNumber(rhs);
 		}
 
-		assert(false);
+		return compareText(rhs);
 	}
 
 	int compareText(in Component rhs) const pure @safe
