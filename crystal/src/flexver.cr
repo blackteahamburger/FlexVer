@@ -66,34 +66,21 @@ struct FlexVer
     #
     # See: [https://github.com/unascribed/FlexVer/blob/trunk/SPEC.md#comparison](https://github.com/unascribed/FlexVer/blob/trunk/SPEC.md#comparison)
     def <=>(other : self) : Int32
-      # Done the ugly way because of a Crystal bug?
-      #
-      # when value
-      # case true
-      #   # this code never runs!
-      # end
-      #
-      # This prevents us from using `case ... in`, hence the ugly `else` case at the end
-
-      case
-      when type == ComponentType::Null
-        other.type == ComponentType::PreRelease ? 1 : -1
-      when type == ComponentType::PreRelease && other.type == ComponentType::Null
-        -1
-      when type == ComponentType::Textual, type == ComponentType::PreRelease, type != other.type
-        # Textual comparison
-        str.chars <=> other.str.chars
-      when type == ComponentType::Numeric
+      if type != other.type
+        return -1 if type == ComponentType::PreRelease
+        return 1 if other.type == ComponentType::PreRelease
+        return -1 if type == ComponentType::Null
+        return 1 if other.type == ComponentType::Null
+      elsif type == ComponentType::Numeric
         # Numeric comparison
         # Implemented as described under "Codepoint-wise"
         a = str.lstrip('0').chars
         b = other.str.lstrip('0').chars
-        if a.size != b.size
-          return a.size <=> b.size end
-        a <=> b
-      else
-        raise "#{type} ? #{other.type}"
+        return a.size <=> b.size if a.size != b.size
+        return a <=> b
       end
+
+      str.chars <=> other.str.chars
     end
 
     def to_s(io : IO) : Nil

@@ -76,17 +76,18 @@ func (compA component) compare(compB component) int32 {
 		}
 		return 0
 	}
-	// One or both are null
-	if compA.t == componentTypeNull {
-		if compB.t == componentTypePreRelease {
+	// Pre-release < missing < ordinary component.
+	if compA.t != compB.t {
+		switch {
+		case compA.t == componentTypePreRelease:
+			return -1
+		case compB.t == componentTypePreRelease:
+			return 1
+		case compA.t == componentTypeNull:
+			return -1
+		case compB.t == componentTypeNull:
 			return 1
 		}
-		return -1
-	} else if compB.t == componentTypeNull {
-		if compA.t == componentTypePreRelease {
-			return -1
-		}
-		return 1
 	}
 	// Textual comparison (differing type, or both textual/pre-release)
 	minLen := len(compA.value)

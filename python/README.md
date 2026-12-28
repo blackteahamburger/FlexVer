@@ -2,7 +2,7 @@
 A Python implementation of FlexVer
 
 ## Installation
-FlexVer is hosted on PyPI under the `flexver` name, so it can be installed using any compliant package manager such as `pip`.
+To install this fork, run `python -m pip install .` from the repository root.
 Alternatively, you can directly copy [flexver.py](./flexver.py) into your project.
 
 ## Usage

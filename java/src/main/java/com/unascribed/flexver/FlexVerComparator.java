@@ -42,7 +42,7 @@ public class FlexVerComparator {
 
 	private static final VersionComponent NULL = new VersionComponent(new int[0]) {
 		@Override
-		public int compareTo(VersionComponent other) { return other == NULL ? 0 : -other.compareTo(this); }
+		int rank() { return 0; }
 	};
 	
 	// @VisibleForTesting
@@ -57,8 +57,12 @@ public class FlexVerComparator {
 			return codepoints;
 		}
 
+		// Pre-release < end of version < ordinary component.
+		int rank() { return 1; }
+
 		public int compareTo(VersionComponent that) {
-			if (that == NULL) return 1;
+			int order = rank() - that.rank();
+			if (order != 0) return order;
 			int[] a = this.codepoints();
 			int[] b = that.codepoints();
 			
@@ -83,10 +87,7 @@ public class FlexVerComparator {
 		public SemVerPrereleaseVersionComponent(int[] codepoints) { super(codepoints); }
 		
 		@Override
-		public int compareTo(VersionComponent that) {
-			if (that == NULL) return -1; // opposite order
-			return super.compareTo(that);
-		}
+		int rank() { return -1; }
 		
 	}
 	
@@ -96,7 +97,6 @@ public class FlexVerComparator {
 		
 		@Override
 		public int compareTo(VersionComponent that) {
-			if (that == NULL) return 1;
 			if (that instanceof NumericVersionComponent) {
 				int[] a = removeLeadingZeroes(this.codepoints());
 				int[] b = removeLeadingZeroes(that.codepoints());

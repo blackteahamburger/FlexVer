@@ -96,21 +96,21 @@ public static class FlexVerComparer
 
 		public static int CompareTo(VersionComponent cur, VersionComponent other)
 		{
-			return cur.ComponentType switch
+			return (cur.ComponentType, other.ComponentType) switch
 			{
-				VersionComponentType.Default => CompareToBase(cur, other),
-				VersionComponentType.Null when other.ComponentType == VersionComponentType.Null => 0,
-				VersionComponentType.Null when other.ComponentType == VersionComponentType.SemVerPrerelease => 1,
-				VersionComponentType.Null => -CompareToBase(other, cur),
-				VersionComponentType.Numeric => CompareToNumeric(cur, other),
-				VersionComponentType.SemVerPrerelease => CompareToSemVerPrerelease(cur, other)
+				(VersionComponentType.SemVerPrerelease, VersionComponentType.SemVerPrerelease) => CompareToBase(cur, other),
+				(VersionComponentType.SemVerPrerelease, _) => -1,
+				(_, VersionComponentType.SemVerPrerelease) => 1,
+				(VersionComponentType.Null, VersionComponentType.Null) => 0,
+				(VersionComponentType.Null, _) => -1,
+				(_, VersionComponentType.Null) => 1,
+				(VersionComponentType.Numeric, VersionComponentType.Numeric) => CompareToNumeric(cur, other),
+				_ => CompareToBase(cur, other)
 			};
 		}
 
 		public static int CompareToBase(VersionComponent cur, VersionComponent other)
 		{
-			if (other.ComponentType == VersionComponentType.Null) return 1;
-
 			ReadOnlySpan<Rune> a = cur.Codepoints;
 			ReadOnlySpan<Rune> b = other.Codepoints;
 
@@ -125,25 +125,15 @@ public static class FlexVerComparer
 
 		public static int CompareToNumeric(VersionComponent cur, VersionComponent that)
 		{
-			if (that.ComponentType == VersionComponentType.Null) return 1;
-			if (that.ComponentType == VersionComponentType.Numeric) {
-				ReadOnlySpan<Rune> a = RemoveLeadingZeroes(cur.Codepoints);
-				ReadOnlySpan<Rune> b = RemoveLeadingZeroes(that.Codepoints);
-				if (a.Length != b.Length) return a.Length-b.Length;
-				for (int i = 0; i < a.Length; i++) {
-					Rune ad = a[i];
-					Rune bd = b[i];
-					if (ad != bd) return ad.Value - bd.Value;
-				}
-				return 0;
+			ReadOnlySpan<Rune> a = RemoveLeadingZeroes(cur.Codepoints);
+			ReadOnlySpan<Rune> b = RemoveLeadingZeroes(that.Codepoints);
+			if (a.Length != b.Length) return a.Length-b.Length;
+			for (int i = 0; i < a.Length; i++) {
+				Rune ad = a[i];
+				Rune bd = b[i];
+				if (ad != bd) return ad.Value - bd.Value;
 			}
-			return CompareToBase(cur, that);
-		}
-
-		public static int CompareToSemVerPrerelease(VersionComponent left, VersionComponent right)
-		{
-			if (right.ComponentType == VersionComponentType.Null) return -1; // opposite order
-			return CompareToBase(left, right);
+			return 0;
 		}
 
 		private static ReadOnlySpan<Rune> RemoveLeadingZeroes(ReadOnlySpan<Rune> a)

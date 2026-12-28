@@ -134,24 +134,13 @@ pub fn compare(left: &str, right: &str) -> Ordering {
         use SortingType::*;
 
         let current = match next {
-            (Some(l), None) => {
-                if let SemverPrerelease(_) = l {
-                    Less
-                } else {
-                    Greater
-                }
-            }
-            (None, Some(r)) => {
-                if let SemverPrerelease(_) = r {
-                    Greater
-                } else {
-                    Less
-                }
-            }
-            (Some(l), Some(r)) => match (l, r) {
-                (Numerical(l, _), Numerical(r, _)) => l.cmp(&r),
-                (l, r) => l.into_string().cmp(&r.into_string()),
-            },
+            (Some(SemverPrerelease(l)), Some(SemverPrerelease(r))) => l.cmp(&r),
+            (Some(SemverPrerelease(_)), _) => Less,
+            (_, Some(SemverPrerelease(_))) => Greater,
+            (Some(_), None) => Greater,
+            (None, Some(_)) => Less,
+            (Some(Numerical(l, _)), Some(Numerical(r, _))) => l.cmp(&r),
+            (Some(l), Some(r)) => l.into_string().cmp(&r.into_string()),
             (None, None) => unreachable!(),
         };
 
