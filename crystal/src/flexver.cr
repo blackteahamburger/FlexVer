@@ -29,8 +29,6 @@ struct FlexVer
     Numeric
     # The run's first codepoint is ASCII hyphen-minus (`-`) **and is longer than one codepoint**
     PreRelease
-    # The run's first codepoint is ASCII plus (`+`)
-    Appendix
     # Represents blank padding spots used when two versions' lengths do not match.
     Null
   end
@@ -57,8 +55,6 @@ struct FlexVer
         else
           @type = ComponentType::Textual
         end
-      when '+'
-        @type = ComponentType::Appendix
       else
         @type = ComponentType::Textual
       end
@@ -107,7 +103,7 @@ struct FlexVer
 
   private def get_component_split_type(c : Char)
     case c
-    when '-', '+'
+    when '-'
       0
     when .ascii_number?
       1
@@ -118,8 +114,9 @@ struct FlexVer
 
   # Parses `version_str` and creates a version object.
   def initialize(version_str : String)
-    chunked = version_str.chars.chunks { |n| get_component_split_type(n) }
-    components = chunked
+    version = version_str.partition('+').first
+    chunked = version.chars.chunks { |n| get_component_split_type(n) }
+    @components = chunked
       # Merge pre-releases as outlined in #12 - hacky, but works
       .reduce([] of String) do |sum, c|
         str = c[1].join
@@ -131,7 +128,6 @@ struct FlexVer
         sum
       end
       .map { |v| Component.new(v) }
-    @components = components.take_while { |c| c.type != ComponentType::Appendix }
   end
 
   # The comparison operator.

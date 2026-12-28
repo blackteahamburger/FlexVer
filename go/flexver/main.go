@@ -125,8 +125,8 @@ func decompose(str string) ([]component, error) {
 			// Add dash to component
 			cur = append(cur, '-')
 			i++
-			// If the next rune is non-digit, mark as pre-release (requires >= 1 non-digit after dash so the component has length > 1)
-			if i < len(str) && !isASCIIDigit(rune(str[i])) {
+			// A pre-release needs a non-digit after the dash, before any appendix.
+			if i < len(str) && str[i] != '+' && !isASCIIDigit(rune(str[i])) {
 				t = componentTypePreRelease
 			}
 		} else if isASCIIDigit(rune(str[i])) {
