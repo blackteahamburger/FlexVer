@@ -154,6 +154,10 @@ out (r; isValid(r))
 	{
 		current.s ~= "-";
 	}
+	if (current.s == "-")
+	{
+		current.type = ComponentType.Textual;
+	}
 
 	result ~= current;
 	return result;
