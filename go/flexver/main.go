@@ -68,12 +68,13 @@ func (compA component) compare(compB component) int32 {
 			return signum(aLen - (len(compB.value) - j))
 		}
 		// Compare by digits
-		for ; i < aLen; i, j = i+1, j+1 {
+		for ; i < len(compA.value); i, j = i+1, j+1 {
 			if compA.value[i] != compB.value[j] {
 				// Converting to digits is unnecessary (we're subtracting anyway)
 				return compA.value[i] - compB.value[j]
 			}
 		}
+		return 0
 	}
 	// One or both are null
 	if compA.t == componentTypeNull {
